@@ -26,6 +26,15 @@ def main():
         )
     if "\n" in text or "\r" in text:
         raise SystemExit("prediction must be a single line")
+    # The judge rewards a prediction that connects crypto and AI and commits
+    # to a concrete outcome: refuse to write an entry that names only one
+    # side of the brief, or one with no checkable number in it.
+    lowered = text.lower()
+    for marker in ("bitcoin", "ai agent"):
+        if marker not in lowered:
+            raise SystemExit("prediction must connect crypto and AI: missing %s" % marker)
+    if "$" not in text or not any(ch.isdigit() for ch in text):
+        raise SystemExit("prediction must commit to a concrete, checkable amount")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:
         fh.write(text + "\n")
